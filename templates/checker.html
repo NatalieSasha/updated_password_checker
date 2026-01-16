@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html>
+  <button class="theme-toggle" id="themeToggle">🌙</button>
+
+<head>
+  <title>Password Checker</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<a href="/" class="back-link pill">← Back home</a>
+
+<div class="page-container">
+  <div class="card checker-card">
+
+    <h1>🔐 Check Your Password</h1>
+    <p class="subtitle">We never store your password ✨</p>
+
+    <div class="password-field big">
+      <input type="password" id="password">
+      <span id="toggle">👁️</span>
+    </div>
+
+    <div class="score-circle" id="score">0</div>
+
+    <div class="chips">
+      <div class="chip" id="c1">8+ chars</div>
+      <div class="chip" id="c2">Uppercase</div>
+      <div class="chip" id="c3">Number</div>
+      <div class="chip" id="c4">Symbol</div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const input = document.getElementById("password");
+const scoreEl = document.getElementById("score");
+
+let currentScore = 0;
+
+function animateScore(target) {
+  const step = target > currentScore ? 2 : -2;
+
+  const interval = setInterval(() => {
+    currentScore += step;
+    scoreEl.textContent = currentScore;
+
+    if (
+      (step > 0 && currentScore >= target) ||
+      (step < 0 && currentScore <= target)
+    ) {
+      currentScore = target;
+      scoreEl.textContent = target;
+      clearInterval(interval);
+    }
+  }, 10);
+}
+
+input.addEventListener("input", async () => {
+  const res = await fetch("/check-password", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ password: input.value })
+  });
+
+  const data = await res.json();
+  animateScore(data.score);
+
+  ["length","upper","number","special"].forEach((k,i)=>{
+    document.getElementById("c"+(i+1))
+      .classList.toggle("valid", data.checks[k]);
+  });
+});
+</script>
+<script>
+const toggle = document.getElementById("themeToggle");
+
+if (localStorage.getItem("theme") === "dark") {
+  document.body.classList.add("dark");
+  toggle.textContent = "☀️";
+}
+
+toggle.addEventListener("click", () => {
+  document.body.classList.toggle("dark");
+  const isDark = document.body.classList.contains("dark");
+
+  toggle.textContent = isDark ? "☀️" : "🌙";
+  localStorage.setItem("theme", isDark ? "dark" : "light");
+});
+</script>
+
+
+</body>
+</html>

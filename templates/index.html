@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+  <button class="theme-toggle" id="themeToggle">🌙</button>
+
+<head>
+  <meta charset="UTF-8">
+  <title>Are you sure about that?</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="page-container bento-clean">
+
+  <!-- HERO -->
+  <div class="hero-gradient">
+    
+    <h1>Are you sure about that? <span>🔐</span></h1>
+
+    <p>
+      Check your password strength or generate a secure one 
+    </p>
+  </div>
+
+  <!-- CHECK CARD -->
+  <a href="{{ url_for('checker') }}" class="big-action check">
+<h2><span>🔐</span> Check Password</h2>
+    <p>
+      See how strong your password really is,
+      scored clearly out of 100.
+    </p>
+  </a>
+
+  <!-- GENERATE CARD -->
+  <a href="{{ url_for('generator') }}" class="big-action generate">
+    <h2><span>🎀</span> Generate Password</h2>
+    <p>
+      Create a strong, memorable password
+      using fun personal hints.
+    </p>
+  </a>
+
+</div>
+<script>
+const toggle = document.getElementById("themeToggle");
+
+if (localStorage.getItem("theme") === "dark") {
+  document.body.classList.add("dark");
+  toggle.textContent = "☀️";
+}
+
+toggle.addEventListener("click", () => {
+  document.body.classList.toggle("dark");
+  const isDark = document.body.classList.contains("dark");
+
+  toggle.textContent = isDark ? "☀️" : "🌙";
+  localStorage.setItem("theme", isDark ? "dark" : "light");
+});
+</script>
+
+
+</body>
+</html>

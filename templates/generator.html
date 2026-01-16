@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html>
+  <button class="theme-toggle" id="themeToggle">🌙</button>
+
+<head>
+  <title>Password Generator</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<a href="/" class="back-link pill">← Back home</a>
+
+<div class="page-container">
+  <div class="card generator-card">
+
+    <h1>🎀 Generate a Secure Password 🎀</h1>
+    <p class="subtitle">Answer a couple of fun questions </p>
+
+    <input class="big-input" id="character" placeholder="Favorite movie character">
+    <input class="big-input" id="city" placeholder="Favorite city">
+
+    <div class="password-field big">
+      <input id="result" readonly placeholder="Your password will appear here">
+      <span id="toggle">👁️</span>
+    </div>
+
+    <button id="gen">Generate</button>
+    <button id="copy" disabled>Copy</button>
+
+  </div>
+</div>
+
+<script>
+const gen = document.getElementById("gen");
+const res = document.getElementById("result");
+const copy = document.getElementById("copy");
+
+gen.onclick = async () => {
+  const r = await fetch("/generate-password", {
+    method: "POST",
+    headers: {"Content-Type":"application/json"},
+    body: JSON.stringify({
+      character: character.value,
+      city: city.value
+    })
+  });
+  const d = await r.json();
+  res.value = d.password;
+  copy.disabled = false;
+};
+
+copy.onclick = () => {
+  navigator.clipboard.writeText(res.value);
+  copy.textContent = "Copied!";
+};
+</script>
+<script>
+const toggle = document.getElementById("themeToggle");
+
+if (localStorage.getItem("theme") === "dark") {
+  document.body.classList.add("dark");
+  toggle.textContent = "☀️";
+}
+
+toggle.addEventListener("click", () => {
+  document.body.classList.toggle("dark");
+  const isDark = document.body.classList.contains("dark");
+
+  toggle.textContent = isDark ? "☀️" : "🌙";
+  localStorage.setItem("theme", isDark ? "dark" : "light");
+});
+</script>
+
+
+</body>
+</html>
